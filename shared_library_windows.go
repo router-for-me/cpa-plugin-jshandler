@@ -7,19 +7,14 @@ package main
 #include <stdlib.h>
 #include <windows.h>
 
-typedef struct {
-	void* ptr;
-	size_t len;
-} cliproxy_buffer;
-
-extern int JSHandlerPluginCall(char*, uint8_t*, size_t, cliproxy_buffer*);
+extern int32_t cliproxy_plugin_init_v2(void*, void*);
 
 static wchar_t* jshandler_shared_object_path() {
 	HMODULE module = NULL;
 	DWORD size = MAX_PATH;
 	if (!GetModuleHandleExW(
 		GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-		(LPCWSTR)(void*)&JSHandlerPluginCall,
+		(LPCWSTR)(void*)&cliproxy_plugin_init_v2,
 		&module
 	)) {
 		return NULL;

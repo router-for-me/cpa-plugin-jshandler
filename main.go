@@ -1,10 +1,22 @@
 package main
 
 import (
+	"path/filepath"
+
 	"github.com/router-for-me/CLIProxyAPI/v8/sdk/pluginapi"
 )
 
 var pluginVersion = "0.1.0"
+
+func main() {}
+
+func inferPluginDir() string {
+	sharedObjectPath := sharedLibraryPath()
+	if sharedObjectPath == "" {
+		return ""
+	}
+	return filepath.Dir(sharedObjectPath)
+}
 
 func buildPlugin(configYAML []byte, pluginDir string) (pluginapi.Plugin, error) {
 	cfg, errParse := parseJSHandlerConfig(configYAML)

@@ -25,6 +25,7 @@ Copyright (c) 2026.6-present Router-For.ME
 - **Hot Reload**: Scripts are automatically reloaded when modified on disk.
 - **Execution Timeout**: Configurable timeout prevents infinite loops.
 - **Graceful Degradation**: Original data is preserved on JS execution errors.
+- **Native ABI v2 (Dual Entry)**: Exports `cliproxy_plugin_init_v2` (CLIProxyAPI v8.1.30+ binary Protobuf metadata + zero-copy raw segments with unmodified body reuse) alongside `cliproxy_plugin_init` for backward compatibility with older hosts.
 
 ## Configuration
 
@@ -188,6 +189,12 @@ Release builds can inject the runtime plugin version:
 
 ```bash
 make build VERSION=0.1.0
+```
+
+Default builds (`ABI_MODE=dual`) export both `cliproxy_plugin_init_v2` and `cliproxy_plugin_init`. CLIProxyAPI v8.1.30+ automatically selects ABI v2, while older hosts fall back to ABI v1. To build a v2-only library (for environments where all hosts run CLIProxyAPI v8.1.30+):
+
+```bash
+make build ABI_MODE=v2
 ```
 
 ## Plugin Store Release Assets

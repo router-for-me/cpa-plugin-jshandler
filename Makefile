@@ -3,7 +3,14 @@ VERSION ?= 0.1.0
 BUILD_DIR ?= .
 GOOS ?= $(shell go env GOOS)
 GOARCH ?= $(shell go env GOARCH)
+ABI_MODE ?= dual
 GO_LDFLAGS ?= -s -w -X main.pluginVersion=$(VERSION)
+
+ifeq ($(ABI_MODE),v2)
+ABI_BUILD_FLAGS := -tags cpa_v2_only
+else ifneq ($(ABI_MODE),dual)
+$(error Unknown ABI_MODE "$(ABI_MODE)"; expected dual or v2)
+endif
 
 EXT_linux = so
 EXT_freebsd = so
@@ -17,7 +24,7 @@ PLUGIN_HEADER = $(basename $(PLUGIN_OUTPUT)).h
 
 build:
 	mkdir -p $(BUILD_DIR)
-	CGO_ENABLED=1 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -trimpath -buildmode=c-shared -ldflags "$(GO_LDFLAGS)" -o $(PLUGIN_OUTPUT) .
+	CGO_ENABLED=1 GOOS=$(GOOS) GOARCH=$(GOARCH) go build $(ABI_BUILD_FLAGS) -trimpath -buildmode=c-shared -ldflags "$(GO_LDFLAGS)" -o $(PLUGIN_OUTPUT) .
 	rm -f $(PLUGIN_HEADER)
 
 clean:

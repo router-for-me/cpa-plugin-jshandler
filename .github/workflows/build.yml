@@ -30,8 +30,20 @@ jobs:
       - name: Test
         run: go test ./...
 
+      - name: Test (v2-only)
+        run: go test -tags cpa_v2_only ./...
+
       - name: Vet
         run: go vet ./...
+
+      - name: Vet (v2-only)
+        run: go vet -tags cpa_v2_only ./...
+
+      - name: Build shared library (v2-only)
+        run: |
+          set -euo pipefail
+          CGO_ENABLED=1 go build -tags cpa_v2_only -trimpath -buildmode=c-shared -o /tmp/jshandler-v2.so .
+          rm -f /tmp/jshandler-v2.so /tmp/jshandler-v2.h
 
   build:
     name: Build ${{ matrix.goos }}/${{ matrix.goarch }}

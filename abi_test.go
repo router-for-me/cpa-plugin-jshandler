@@ -1,8 +1,13 @@
+//go:build !cpa_v2_only
+
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
+
+	"github.com/router-for-me/CLIProxyAPI/v8/sdk/pluginabi"
 )
 
 func TestABIRegistrationUsesHostStreamCapabilityField(t *testing.T) {
@@ -59,5 +64,19 @@ func TestABIRegistrationPinsSchemaVersion(t *testing.T) {
 	// Newer schema versions drop per-chunk request bodies and history chunks used by stream scripts.
 	if result.SchemaVersion != 1 {
 		t.Fatalf("registration schema_version = %d, want 1", result.SchemaVersion)
+	}
+}
+
+func TestABIV1QuiesceSucceeds(t *testing.T) {
+	raw, errQuiesce := handleJSHandlerABIMethod(context.Background(), pluginabi.MethodPluginQuiesce, nil)
+	if errQuiesce != nil {
+		t.Fatalf("handleJSHandlerABIMethod(plugin.quiesce) error = %v", errQuiesce)
+	}
+	var envelope abiEnvelope
+	if errUnmarshal := json.Unmarshal(raw, &envelope); errUnmarshal != nil {
+		t.Fatalf("json.Unmarshal(envelope) error = %v", errUnmarshal)
+	}
+	if !envelope.OK {
+		t.Fatalf("plugin.quiesce envelope.OK = false, error = %+v", envelope.Error)
 	}
 }

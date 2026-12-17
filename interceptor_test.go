@@ -37,7 +37,7 @@ function on_before_request(ctx) {
 		"openai",
 		"",
 		headers,
-		"",
+		nil,
 	)
 	if errApply != nil {
 		t.Fatalf("applyJSRequestHook() error = %v", errApply)
@@ -84,7 +84,7 @@ function on_after_auth_request(ctx) {
 		"openai",
 		"codex",
 		headers,
-		"",
+		nil,
 	)
 	if errApply != nil {
 		t.Fatalf("applyJSRequestHook() error = %v", errApply)
@@ -121,7 +121,7 @@ function on_before_request(ctx) {
 		"openai",
 		"",
 		http.Header{},
-		"",
+		nil,
 	)
 	if errApply != nil {
 		t.Fatalf("applyJSRequestHook() error = %v", errApply)
@@ -164,7 +164,7 @@ func TestApplyJSRequestHookIgnoresInvalidTerminationFields(t *testing.T) {
 				t.Fatalf("os.WriteFile() error = %v", errWrite)
 			}
 
-			_, _, termination, errApply := plugin.applyJSRequestHook(scriptPath, "on_before_request", nil, "gpt-test", "openai", "", http.Header{}, "")
+			_, _, termination, errApply := plugin.applyJSRequestHook(scriptPath, "on_before_request", nil, "gpt-test", "openai", "", http.Header{}, nil)
 			if errApply != nil {
 				t.Fatalf("applyJSRequestHook() error = %v", errApply)
 			}
@@ -276,7 +276,7 @@ function on_after_stream_response(ctx) {
 		http.Header{},
 		true,
 		[]string{`data: {"choices":[{"delta":{"tool_calls":[{"index":0}]}}]}`},
-		"",
+		nil,
 	)
 	if errApply != nil {
 		t.Fatalf("applyJSAfterResponse() error = %v", errApply)
@@ -315,7 +315,7 @@ function on_after_nonstream_response(ctx) {
 		http.Header{},
 		false,
 		nil,
-		"",
+		nil,
 	)
 	if errApply != nil {
 		t.Fatalf("applyJSAfterResponse() error = %v", errApply)
